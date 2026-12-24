@@ -1,0 +1,15 @@
+{
+  "name": "i-want-to",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A calm, plain-English sentence-builder home screen for Windows, wrapped with Tauri v2.",
+  "scripts": {
+    "sync": "node scripts/sync-dist.js",
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

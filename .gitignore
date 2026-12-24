@@ -1,0 +1,19 @@
+# Dependencies & build output
+node_modules/
+dist/
+src-tauri/target/
+
+# Local user configuration & agent notes
+config.json
+memory.md
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

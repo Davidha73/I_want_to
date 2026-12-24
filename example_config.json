@@ -1,0 +1,28 @@
+{
+  "theme": "midnight",
+  "textSize": "normal",
+  "reduceMotion": false,
+  "folderSource": "local",
+  "wallpaperData": "",
+  "wallpaperDim": 0.65,
+  "hiddenIds": [
+    "files-windows",
+    "files-program-files",
+    "files-appdata"
+  ],
+  "customFolders": [
+    {
+      "id": "custom-folder-example",
+      "label": "Recipes",
+      "path": "~/Documents/Recipes"
+    }
+  ],
+  "customApps": [],
+  "customWebsites": [
+    {
+      "id": "custom-site-example",
+      "label": "BBC News",
+      "url": "https://www.bbc.co.uk/news"
+    }
+  ]
+}
