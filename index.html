@@ -48,7 +48,17 @@
       <!-- Top Natural Sentence Header (slim utility bar + full-width sentence row) -->
       <header class="hud-header">
         <div class="hud-topbar">
-          <span id="hud-greeting" class="hud-brand"></span>
+          <div class="hud-topbar__left">
+            <span id="hud-greeting" class="hud-brand"></span>
+            <div id="timer-pill" class="timer-pill" hidden aria-live="polite">
+              <span class="material-symbols-rounded timer-pill__icon" aria-hidden="true">timer</span>
+              <span id="timer-time" class="timer-pill__time">00:00</span>
+              <button id="timer-pause-btn" class="timer-pill__btn" type="button" aria-label="Pause timer" title="Pause"></button>
+              <button id="timer-cancel-btn" class="timer-pill__btn" type="button" aria-label="Cancel timer" title="Cancel">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </div>
           <div class="hud-controls">
             <button id="reset-btn" class="hud-btn hud-btn--ghost" type="button">
               Home
@@ -123,6 +133,75 @@
         </aside>
       </div>
 
+      <!-- Built-in Markdown Checklist Modal (Shopping & To-Do Lists) -->
+      <div id="checklist-backdrop" class="recent-modal-backdrop checklist-backdrop" role="dialog" aria-modal="true" aria-labelledby="checklist-title" hidden>
+        <div class="recent-modal checklist-modal">
+          <div class="checklist-header">
+            <div class="checklist-header__title-wrap">
+              <h2 id="checklist-title" class="checklist-title">Checklist</h2>
+              <p id="checklist-subtitle" class="checklist-subtitle"></p>
+            </div>
+            <div class="checklist-toolbar checklist-no-print">
+              <button id="checklist-new-btn" class="checklist-tool-btn" type="button" title="New list" aria-label="New list">
+                <span class="material-symbols-rounded" aria-hidden="true">note_add</span>
+              </button>
+              <button id="checklist-open-btn" class="checklist-tool-btn" type="button" title="Open existing list" aria-label="Open existing list">
+                <span class="material-symbols-rounded" aria-hidden="true">folder_open</span>
+              </button>
+              <button id="checklist-save-btn" class="checklist-tool-btn" type="button" title="Save list" aria-label="Save list">
+                <span class="material-symbols-rounded" aria-hidden="true">save</span>
+              </button>
+              <button id="checklist-saveas-btn" class="checklist-tool-btn" type="button" title="Save as new file" aria-label="Save as new file">
+                <span class="material-symbols-rounded" aria-hidden="true">save_as</span>
+              </button>
+              <button id="checklist-print-btn" class="checklist-tool-btn" type="button" title="Print list" aria-label="Print list">
+                <span class="material-symbols-rounded" aria-hidden="true">print</span>
+              </button>
+              <button id="checklist-clear-btn" class="checklist-tool-btn" type="button" title="Clear completed items" aria-label="Clear completed items">
+                <span class="material-symbols-rounded" aria-hidden="true">delete_sweep</span>
+              </button>
+              <button id="checklist-delete-btn" class="checklist-tool-btn checklist-tool-btn--close" type="button" title="Delete saved list file" aria-label="Delete saved list file" hidden>
+                <span class="material-symbols-rounded" aria-hidden="true">delete_outline</span>
+              </button>
+              <span class="checklist-toolbar__sep" aria-hidden="true"></span>
+              <button id="checklist-close-btn" class="checklist-tool-btn checklist-tool-btn--close" type="button" title="Close" aria-label="Close">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              </button>
+            </div>
+          </div>
+          <div id="checklist-confirm" class="checklist-confirm checklist-no-print" role="alertdialog" aria-labelledby="checklist-confirm-text" hidden>
+            <span id="checklist-confirm-text" class="checklist-confirm__text"></span>
+            <div class="checklist-confirm__actions">
+              <button id="checklist-confirm-save" class="hud-btn hud-btn--ghost" type="button" hidden>Save</button>
+              <button id="checklist-confirm-cancel" class="hud-btn hud-btn--ghost" type="button">Cancel</button>
+              <button id="checklist-confirm-delete" class="checklist-confirm__danger" type="button">Delete</button>
+            </div>
+          </div>
+          <div id="checklist-resume" class="checklist-resume checklist-no-print" hidden>
+            <span id="checklist-resume-text" class="checklist-resume__text"></span>
+            <button id="checklist-resume-btn" class="checklist-resume__link" type="button">Continue</button>
+            <button id="checklist-resume-dismiss" class="checklist-resume__dismiss" type="button" title="Dismiss" aria-label="Dismiss">×</button>
+          </div>
+          <form id="checklist-form" class="checklist-add checklist-no-print">
+            <span class="material-symbols-rounded checklist-add__icon" aria-hidden="true">add</span>
+            <input id="checklist-input" type="text" class="checklist-add__input" placeholder="Add an item…" aria-label="Add checklist item">
+            <div id="checklist-todo-controls" class="checklist-todo-controls" hidden>
+              <button id="checklist-add-priority" class="checklist-priority-toggle" type="button" title="Mark important" aria-label="Mark important" aria-pressed="false">
+                <span class="material-symbols-rounded" aria-hidden="true">flag</span>
+              </button>
+              <input id="checklist-add-due" type="date" class="checklist-due-input" title="Optional due date" aria-label="Optional due date">
+            </div>
+            <button type="submit" class="checklist-add__submit">Add</button>
+          </form>
+          <div id="checklist-filters" class="checklist-filters checklist-no-print" role="group" aria-label="Filter tasks" hidden>
+            <button type="button" class="letter-pill is-active" data-todo-filter="all">All</button>
+            <button type="button" class="letter-pill" data-todo-filter="important">Important</button>
+            <button type="button" class="letter-pill" data-todo-filter="today">Today</button>
+          </div>
+          <div id="checklist-items" class="checklist-items"></div>
+        </div>
+      </div>
+
       <!-- Sliding Stacked-Panels Stage -->
       <div id="word-stage" class="word-stage">
         <div id="finder-stack" class="finder-stack" aria-live="polite"></div>
@@ -139,6 +218,8 @@
   <script src="modules/icons.js"></script>
   <script src="commands.js"></script>
   <script src="modules/settings.js"></script>
+  <script src="modules/timer.js"></script>
+  <script src="modules/checklists.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

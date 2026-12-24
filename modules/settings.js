@@ -17,7 +17,9 @@
     hiddenIds: DEFAULT_HIDDEN_IDS.slice(),
     customFolders: [],
     customApps: [],
-    customWebsites: []
+    customWebsites: [],
+    listPaths: {},
+    lastListFolder: ""
   };
 
   var settings = cloneDefaults();
@@ -156,7 +158,9 @@
       hiddenIds: DEFAULT_HIDDEN_IDS.slice(),
       customFolders: [],
       customApps: [],
-      customWebsites: []
+      customWebsites: [],
+      listPaths: {},
+      lastListFolder: ""
     };
   }
 
@@ -174,10 +178,42 @@
       hiddenIds: Array.isArray(parsed.hiddenIds) ? parsed.hiddenIds : DEFAULT_HIDDEN_IDS.slice(),
       customFolders: Array.isArray(parsed.customFolders) ? parsed.customFolders : [],
       customApps: Array.isArray(parsed.customApps) ? parsed.customApps : [],
-      customWebsites: Array.isArray(parsed.customWebsites) ? parsed.customWebsites : []
+      customWebsites: Array.isArray(parsed.customWebsites) ? parsed.customWebsites : [],
+      listPaths: parsed.listPaths && typeof parsed.listPaths === "object" ? parsed.listPaths : {},
+      lastListFolder: typeof parsed.lastListFolder === "string" ? parsed.lastListFolder : ""
     };
     apply();
     return true;
+  }
+
+  function getListMeta() {
+    return {
+      listPaths: settings.listPaths || {},
+      lastListFolder: settings.lastListFolder || ""
+    };
+  }
+
+  function clearListPath(listKey) {
+    if (settings.listPaths && settings.listPaths[listKey]) {
+      delete settings.listPaths[listKey];
+      save();
+    }
+  }
+
+  function setListPath(listKey, fullPath) {
+    if (!settings.listPaths || typeof settings.listPaths !== "object") {
+      settings.listPaths = {};
+    }
+    var clean = (fullPath || "").trim();
+    if (!clean) {
+      return;
+    }
+    settings.listPaths[listKey] = clean;
+    var sepIdx = Math.max(clean.lastIndexOf("\\"), clean.lastIndexOf("/"));
+    if (sepIdx > 0) {
+      settings.lastListFolder = clean.slice(0, sepIdx);
+    }
+    save();
   }
 
   function getFolderSource() {
@@ -1313,6 +1349,9 @@
     getCustomFolderNodes: getCustomFolderNodes,
     getCustomAppNodes: getCustomAppNodes,
     getCustomWebsiteNodes: getCustomWebsiteNodes,
+    getListMeta: getListMeta,
+    setListPath: setListPath,
+    clearListPath: clearListPath,
     apply: apply,
     renderDrawer: renderDrawer
   };

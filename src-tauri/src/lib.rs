@@ -265,6 +265,100 @@ fn list_directory(path: String) -> Result<Vec<DirEntryItem>, String> {
 }
 
 #[tauri::command]
+async fn pick_open_md(
+    app: AppHandle,
+    title: String,
+    initial_dir: String,
+) -> Result<Option<String>, String> {
+    let main_window = app.get_webview_window("main");
+
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let mut dialog = rfd::FileDialog::new()
+            .set_title(&title)
+            .add_filter("Markdown checklist", &["md", "txt"]);
+        let dir_trimmed = initial_dir.trim();
+        if !dir_trimmed.is_empty() {
+            let p = expand_user_path(dir_trimmed);
+            if p.exists() && p.is_dir() {
+                dialog = dialog.set_directory(p);
+            }
+        }
+        Ok(dialog.pick_file().map(|p| p.to_string_lossy().to_string()))
+    })
+    .await
+    .map_err(|e| format!("Open dialog failed: {e}"))?;
+
+    if let Some(ref win) = main_window {
+        let _ = win.set_focus();
+    }
+
+    result
+}
+
+#[tauri::command]
+async fn pick_save_md(
+    app: AppHandle,
+    title: String,
+    default_name: String,
+    initial_dir: String,
+) -> Result<Option<String>, String> {
+    let main_window = app.get_webview_window("main");
+
+    let result = tauri::async_runtime::spawn_blocking(move || {
+        let mut dialog = rfd::FileDialog::new()
+            .set_title(&title)
+            .add_filter("Markdown checklist", &["md"])
+            .set_file_name(&default_name);
+        let dir_trimmed = initial_dir.trim();
+        if !dir_trimmed.is_empty() {
+            let p = expand_user_path(dir_trimmed);
+            if p.exists() && p.is_dir() {
+                dialog = dialog.set_directory(p);
+            }
+        }
+        Ok(dialog.save_file().map(|p| p.to_string_lossy().to_string()))
+    })
+    .await
+    .map_err(|e| format!("Save dialog failed: {e}"))?;
+
+    if let Some(ref win) = main_window {
+        let _ = win.set_focus();
+    }
+
+    result
+}
+
+#[tauri::command]
+fn read_text_file(path: String) -> Result<String, String> {
+    let resolved = expand_user_path(&path);
+    if !resolved.exists() {
+        return Ok(String::new());
+    }
+    fs::read_to_string(&resolved).map_err(|e| format!("Could not read {}: {e}", resolved.display()))
+}
+
+#[tauri::command]
+fn delete_file(path: String) -> Result<(), String> {
+    let resolved = expand_user_path(&path);
+    if !resolved.exists() {
+        return Ok(());
+    }
+    fs::remove_file(&resolved)
+        .map_err(|e| format!("Could not delete {}: {e}", resolved.display()))
+}
+
+#[tauri::command]
+fn write_text_file(path: String, contents: String) -> Result<String, String> {
+    let resolved = expand_user_path(&path);
+    if let Some(parent) = resolved.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    fs::write(&resolved, contents)
+        .map_err(|e| format!("Could not save {}: {e}", resolved.display()))?;
+    Ok(resolved.to_string_lossy().to_string())
+}
+
+#[tauri::command]
 async fn pick_folder(app: AppHandle) -> Result<Option<String>, String> {
     let main_window = app.get_webview_window("main");
 
@@ -638,6 +732,11 @@ pub fn run() {
             read_image_data_url,
             list_directory,
             pick_folder,
+            pick_open_md,
+            pick_save_md,
+            read_text_file,
+            write_text_file,
+            delete_file,
             scan_installed_apps,
             get_app_icons,
             execute_command

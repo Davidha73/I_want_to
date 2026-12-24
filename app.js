@@ -496,6 +496,27 @@
     saveRecent();
     renderRecent();
 
+    var timerMatch = payload.match(/^quick\.timer\s+--minutes\s+(\d+)/i);
+    if (timerMatch && window.AppTimer && typeof window.AppTimer.start === "function") {
+      var mins = Number(timerMatch[1]);
+      window.AppTimer.start(mins, function (doneMins) {
+        showToast("Timer finished!", doneMins + (doneMins === 1 ? " minute is up." : " minutes are up."), "Time's up");
+      });
+      showToast(chainLabel, "Countdown started (" + mins + " min).", "Timer Started");
+      return;
+    }
+
+    if (window.Checklists && typeof window.Checklists.open === "function") {
+      if (payload === "quick.note --template shopping") {
+        window.Checklists.open("shopping");
+        return;
+      }
+      if (payload === "quick.note --template todo") {
+        window.Checklists.open("todo");
+        return;
+      }
+    }
+
     var invoke = getTauriInvoke();
     if (typeof invoke === "function") {
       if (payload.indexOf('clipboard.write "') === 0) {
@@ -1408,7 +1429,8 @@
       state.selectionPath.length === 0 &&
       !state.showingFavorites &&
       !state.settingsOpen &&
-      !state.recentExpanded
+      !state.recentExpanded &&
+      !(window.Checklists && window.Checklists.isOpen())
     );
   }
 
@@ -1564,6 +1586,10 @@
 
       if (event.key === "Escape") {
         event.preventDefault();
+        if (window.Checklists && window.Checklists.isOpen()) {
+          window.Checklists.close();
+          return;
+        }
         if (state.settingsOpen) {
           state.settingsOpen = false;
           renderSettings();
@@ -1586,7 +1612,12 @@
       }
 
       // Never intercept navigation/execution keys while modals are open or user is typing
-      if (state.settingsOpen || state.recentExpanded || (isTextField && !isFilterInput)) {
+      if (
+        (window.Checklists && window.Checklists.isOpen()) ||
+        state.settingsOpen ||
+        state.recentExpanded ||
+        (isTextField && !isFilterInput)
+      ) {
         return;
       }
 
