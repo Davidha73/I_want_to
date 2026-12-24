@@ -47,10 +47,3 @@ Release bundles are generated inside `src-tauri/target/release/bundle/`.
 
 Copy `example_config.json` to `config.json` if you want to import starter settings via **Settings › Import config.json**.
 
-## Suggested GitHub Tags / Topics
-
-`tauri` `windows` `desktop-app` `accessibility` `launcher` `vanilla-js` `rust` `webview2` `productivity` `ux` `beginner-friendly` `home-screen` `sentence-builder`
-
-## License
-
-Add your preferred license (e.g., MIT) before publishing.
